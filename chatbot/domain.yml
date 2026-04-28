@@ -1,0 +1,120 @@
+version: "3.1"
+
+intents:
+  - saudacao
+  - despedida
+  - agradecer
+  - ver_servicos
+  - agendar_horario
+  - informar_servico
+  - informar_dia
+  - informar_horario
+  - informar_nome
+  - confirmar_agendamento
+  - cancelar_agendamento
+  - ver_horarios
+
+entities:
+  - servico
+  - dia
+  - horario
+  - nome_cliente
+
+slots:
+  servico:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_entity
+        entity: servico
+
+  dia:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_entity
+        entity: dia
+
+  horario:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_entity
+        entity: horario
+
+  nome_cliente:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_text
+        not_intent:
+          - saudacao
+          - despedida
+          - agradecer
+          - ver_servicos
+          - agendar_horario
+          - informar_servico
+          - informar_dia
+          - informar_horario
+          - confirmar_agendamento
+          - cancelar_agendamento
+          - ver_horarios
+
+actions:
+  - action_salvar_nome
+  - action_resumo_agendamento
+
+responses:
+  utter_saudacao:
+    - text: "Olá! Bem-vindo à Barber-Chatbot! Como posso te ajudar hoje?"
+
+  utter_despedida:
+    - text: "Até logo! Obrigado pela preferência. Te esperamos na barbearia!"
+
+  utter_agradecer:
+    - text: "Disponha! Qualquer coisa é só chamar."
+
+  utter_servicos:
+    - text: |
+        NOSSOS SERVIÇOS
+
+        Corte de cabelo — R$ 35,00
+        Barba — R$ 25,00
+        Corte + Barba — R$ 55,00
+        Degradê — R$ 40,00
+        Degradê + Barba — R$ 60,00
+        Hidratação — R$ 30,00
+
+        Para agendar, é só me dizer o serviço desejado!
+
+  utter_horarios:
+    - text: |
+        HORÁRIOS DISPONÍVEIS
+
+        Segunda a Sexta: 09h às 20h
+        Sábado: 08h às 18h
+        Domingo: Fechado
+
+        Horários: 09h, 10h, 11h, 13h, 14h, 15h, 16h, 17h, 18h, 19h
+
+  utter_perguntar_servico:
+    - text: "Qual serviço você gostaria? Temos corte, barba, corte + barba, degradê e hidratação."
+
+  utter_perguntar_dia:
+    - text: "Qual dia você prefere? (ex: segunda, terça, hoje, amanhã)"
+
+  utter_perguntar_horario:
+    - text: "Qual horário fica melhor pra você? Temos das 09h às 19h."
+
+  utter_perguntar_nome:
+    - text: "Qual o seu nome para o agendamento?"
+
+  utter_cancelar_agendamento:
+    - text: "Agendamento cancelado. Quando quiser remarcar é só chamar!"
+
+  utter_confirmar_agendamento:
+    - text: "Agendamento confirmado! Te esperamos. Até lá!"
+
+session_config:
+  session_expiration_time: 60
+  carry_over_slots_to_new_session: true

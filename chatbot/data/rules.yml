@@ -1,0 +1,64 @@
+version: "3.1"
+
+rules:
+
+- rule: saudacao
+  steps:
+  - intent: saudacao
+  - action: utter_saudacao
+
+- rule: despedida
+  steps:
+  - intent: despedida
+  - action: utter_despedida
+
+- rule: agradecer
+  steps:
+  - intent: agradecer
+  - action: utter_agradecer
+
+- rule: ver servicos
+  steps:
+  - intent: ver_servicos
+  - action: utter_servicos
+
+- rule: ver horarios
+  steps:
+  - intent: ver_horarios
+  - action: utter_horarios
+
+- rule: cancelar agendamento
+  steps:
+  - intent: cancelar_agendamento
+  - action: utter_cancelar_agendamento
+
+- rule: iniciar agendamento
+  steps:
+  - intent: agendar_horario
+  - action: utter_perguntar_servico
+
+- rule: servico informado pede nome
+  steps:
+  - intent: informar_servico
+  - action: utter_perguntar_nome
+
+- rule: nome informado salva e pede dia
+  steps:
+  - intent: informar_nome
+  - action: action_salvar_nome
+  - action: utter_perguntar_dia
+
+- rule: dia informado pede horario
+  steps:
+  - intent: informar_dia
+  - action: utter_perguntar_horario
+
+- rule: horario informado faz resumo
+  steps:
+  - intent: informar_horario
+  - action: action_resumo_agendamento
+
+- rule: confirmar agendamento finaliza
+  steps:
+  - intent: confirmar_agendamento
+  - action: utter_confirmar_agendamento

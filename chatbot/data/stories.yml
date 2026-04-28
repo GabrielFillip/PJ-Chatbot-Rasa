@@ -1,0 +1,62 @@
+version: "3.1"
+
+stories:
+
+- story: agendamento completo
+  steps:
+  - intent: saudacao
+  - action: utter_saudacao
+  - intent: agendar_horario
+  - action: utter_perguntar_servico
+  - intent: informar_servico
+    entities:
+      - servico: "corte"
+  - action: utter_perguntar_nome
+  - intent: informar_nome
+  - action: action_salvar_nome
+  - action: utter_perguntar_dia
+  - intent: informar_dia
+    entities:
+      - dia: "sexta"
+  - action: utter_perguntar_horario
+  - intent: informar_horario
+    entities:
+      - horario: "14h"
+  - action: action_resumo_agendamento
+  - intent: confirmar_agendamento
+  - action: utter_confirmar_agendamento
+  - intent: despedida
+  - action: utter_despedida
+
+- story: ver servicos depois agendar
+  steps:
+  - intent: saudacao
+  - action: utter_saudacao
+  - intent: ver_servicos
+  - action: utter_servicos
+  - intent: agendar_horario
+  - action: utter_perguntar_servico
+  - intent: informar_servico
+    entities:
+      - servico: "barba"
+  - action: utter_perguntar_nome
+  - intent: informar_nome
+  - action: action_salvar_nome
+  - action: utter_perguntar_dia
+  - intent: informar_dia
+    entities:
+      - dia: "sábado"
+  - action: utter_perguntar_horario
+  - intent: informar_horario
+    entities:
+      - horario: "10h"
+  - action: action_resumo_agendamento
+  - intent: confirmar_agendamento
+  - action: utter_confirmar_agendamento
+
+- story: cancelar agendamento
+  steps:
+  - intent: agendar_horario
+  - action: utter_perguntar_servico
+  - intent: cancelar_agendamento
+  - action: utter_cancelar_agendamento

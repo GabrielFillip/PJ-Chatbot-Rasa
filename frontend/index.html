@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Barber-Chatbot</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --black:   #16191A;
+            --dark:    #1e2224;
+            --panel:   rgba(35,40,41,.82);
+            --brown:   #9D673E;
+            --gold:    #BD9052;
+            --gold-lt: #d4a96a;
+            --beige:   #D6D1BE;
+            --cream:   #EAE7DC;
+            --border:  rgba(189,144,82,.25);
+        }
+
+        body {
+            background: var(--black);
+            color: var(--cream);
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ═══════════════════════════════
+           CAMADA DE FUNDO
+        ═══════════════════════════════ */
+        #bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        /* overlay escuro sobre tudo */
+        #bg-layer::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(22,25,26,.52);
+            z-index: 1;
+        }
+
+        /* ── fotos flutuantes ── */
+        .float-photo {
+            position: absolute;
+            border-radius: 16px;
+            object-fit: cover;
+            opacity: 0;
+            filter: sepia(.2) brightness(.7);
+            border: 1.5px solid rgba(189,144,82,.45);
+            box-shadow: 0 8px 32px rgba(0,0,0,.55), 0 0 0 1px rgba(189,144,82,.12);
+            z-index: 0;
+            animation: floatPhoto linear infinite;
+        }
+
+        @keyframes floatPhoto {
+            0%   { transform: translateY(0px)   rotate(var(--rot)); opacity: var(--op); }
+            50%  { transform: translateY(var(--dy)) rotate(calc(var(--rot) + 2deg)); opacity: calc(var(--op) * 1.15); }
+            100% { transform: translateY(0px)   rotate(var(--rot)); opacity: var(--op); }
+        }
+
+        /* ── partículas / estrelas ── */
+        .star {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--gold);
+            opacity: 0;
+            animation: twinkle ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0;    transform: scale(1); }
+            50%       { opacity: var(--sop); transform: scale(1.6); }
+        }
+
+        /* ── ícones SVG flutuantes ── */
+        .float-icon {
+            position: absolute;
+            opacity: 0;
+            z-index: 0;
+            animation: driftIcon ease-in-out infinite;
+        }
+
+        @keyframes driftIcon {
+            0%   { transform: translate(0,0)          rotate(var(--ir));  opacity: var(--iop); }
+            33%  { transform: translate(var(--ix),var(--iy)) rotate(calc(var(--ir) + 8deg)); opacity: calc(var(--iop)*1.2); }
+            66%  { transform: translate(calc(var(--ix)*-.5), calc(var(--iy)*.8)) rotate(calc(var(--ir) - 4deg)); opacity: var(--iop); }
+            100% { transform: translate(0,0)          rotate(var(--ir));  opacity: var(--iop); }
+        }
+
+        /* ═══════════════════════════════
+           CONTEÚDO PRINCIPAL
+        ═══════════════════════════════ */
+        header, .ticker-wrap, main, footer {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ── HEADER ── */
+        header {
+            width: 100%;
+            padding: 32px 24px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(180deg, rgba(13,15,16,.95) 0%, rgba(22,25,26,.8) 100%);
+        }
+
+        .logo-icon { width: 48px; height: 48px; opacity: .85; }
+
+        header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.4rem, 4vw, 2rem);
+            color: var(--gold);
+            letter-spacing: .06em;
+            text-shadow: 0 0 28px rgba(189,144,82,.45);
+        }
+
+        header p {
+            font-family: 'Nunito', sans-serif;
+            font-size: .65rem;
+            letter-spacing: .35em;
+            color: var(--beige);
+            text-transform: uppercase;
+        }
+
+        /* ── TICKER ── */
+        .ticker-wrap {
+            width: 100%;
+            background: var(--gold);
+            overflow: hidden;
+            padding: 7px 0;
+        }
+
+        .ticker-track {
+            display: flex;
+            animation: ticker 22s linear infinite;
+            white-space: nowrap;
+        }
+
+        .ticker-track span {
+            font-family: 'Nunito', sans-serif;
+            font-size: .68rem;
+            font-weight: 600;
+            letter-spacing: .2em;
+            color: var(--black);
+            padding: 0 28px;
+            text-transform: uppercase;
+        }
+
+        .ticker-track span::after { content: '✦'; margin-left: 28px; opacity: .6; }
+
+        @keyframes ticker {
+            0%   { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* ── MAIN ── */
+        main {
+            width: 100%;
+            max-width: 680px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 28px 16px 16px;
+            gap: 16px;
+        }
+
+        .chat-label {
+            font-family: 'Nunito', sans-serif;
+            font-size: .78rem;
+            font-weight: 700;
+            letter-spacing: .25em;
+            color: var(--gold);
+            text-transform: uppercase;
+            text-align: center;
+            text-shadow: 0 0 14px rgba(189,144,82,.4);
+        }
+
+        /* ── MESSAGES ── */
+        #messages {
+            flex: 1;
+            min-height: 420px;
+            max-height: 52vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 20px;
+            background: var(--panel);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid var(--border);
+            border-radius: 4px 4px 0 0;
+            scrollbar-width: thin;
+            scrollbar-color: var(--brown) transparent;
+        }
+
+        #messages::-webkit-scrollbar { width: 4px; }
+        #messages::-webkit-scrollbar-thumb { background: var(--brown); border-radius: 2px; }
+
+        /* ── BUBBLES ── */
+        .bubble-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            animation: fadeUp .25s ease both;
+        }
+
+        .bubble-row.user { flex-direction: row-reverse; }
+
+        .avatar {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--brown);
+        }
+
+        .avatar svg { width: 18px; height: 18px; }
+
+        .avatar.user-av { background: #2e3336; border: 1px solid var(--border); }
+
+        .bubble {
+            max-width: 72%;
+            padding: 11px 16px;
+            font-size: .88rem;
+            line-height: 1.55;
+        }
+
+        .bubble.bot {
+            background: rgba(30,34,36,.9);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--gold);
+            color: var(--cream);
+            border-radius: 0 4px 4px 4px;
+        }
+
+        .bubble.user {
+            background: var(--gold);
+            color: var(--black);
+            font-weight: 500;
+            border-radius: 4px 0 4px 4px;
+        }
+
+        /* typing */
+        .typing .dot {
+            display: inline-block;
+            width: 6px; height: 6px;
+            background: var(--gold);
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: bounce .9s ease-in-out infinite;
+        }
+        .typing .dot:nth-child(2) { animation-delay: .15s; }
+        .typing .dot:nth-child(3) { animation-delay: .3s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: translateY(0); opacity: .4; }
+            40%            { transform: translateY(-6px); opacity: 1; }
+        }
+
+        /* ── INPUT ── */
+        #input-area {
+            display: flex;
+            border: 1px solid var(--border);
+            border-top: none;
+            background: rgba(26,30,31,.92);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 0 0 4px 4px;
+            overflow: hidden;
+        }
+
+        #msg {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            padding: 14px 18px;
+            color: var(--cream);
+            font-family: 'Nunito', sans-serif;
+            font-size: .9rem;
+        }
+
+        #msg::placeholder { color: #555e62; }
+
+        #btn-send {
+            background: var(--gold);
+            border: none;
+            padding: 0 22px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background .2s;
+        }
+
+        #btn-send:hover  { background: var(--gold-lt); }
+        #btn-send:active { background: var(--brown); }
+        #btn-send svg    { width: 20px; height: 20px; fill: var(--black); }
+
+        /* ── FOOTER ── */
+        footer {
+            width: 100%;
+            text-align: center;
+            padding: 16px;
+            font-size: .65rem;
+            letter-spacing: .12em;
+            color: #3a4044;
+            font-family: 'Nunito', sans-serif;
+            border-top: 1px solid #1e2224;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CAMADA DE FUNDO -->
+    <div id="bg-layer"></div>
+
+    <!-- HEADER -->
+    <header>
+        <svg class="logo-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="36" r="5" stroke="#BD9052" stroke-width="1.8"/>
+            <circle cx="36" cy="36" r="5" stroke="#BD9052" stroke-width="1.8"/>
+            <line x1="12" y1="31" x2="30" y2="8"  stroke="#BD9052" stroke-width="1.8" stroke-linecap="round"/>
+            <line x1="36" y1="31" x2="18" y2="8"  stroke="#BD9052" stroke-width="1.8" stroke-linecap="round"/>
+            <line x1="18" y1="8"  x2="30" y2="8"  stroke="#BD9052" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <h1>Barber-Chatbot</h1>
+        <p>Barber Shop &nbsp;·&nbsp; Agendamento</p>
+    </header>
+
+    <!-- TICKER -->
+    <div class="ticker-wrap">
+        <div class="ticker-track">
+            <span>Agende seu horário</span><span>Corte profissional</span>
+            <span>Barba e cabelo</span><span>Atendimento premium</span>
+            <span>Estilo é detalhe</span><span>Agende seu horário</span>
+            <span>Corte profissional</span><span>Barba e cabelo</span>
+            <span>Atendimento premium</span><span>Estilo é detalhe</span>
+        </div>
+    </div>
+
+    <!-- MAIN -->
+    <main>
+        <p class="chat-label">Como posso te ajudar hoje?</p>
+        <div id="messages"></div>
+        <div id="input-area">
+            <input id="msg" type="text" placeholder="Digite sua mensagem..." autocomplete="off" />
+            <button id="btn-send" onclick="enviar()">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/>
+                </svg>
+            </button>
+        </div>
+    </main>
+
+    <footer>Barber-Chatbot &nbsp;·&nbsp; Powered by Rasa</footer>
+
+    <script>
+        /* ─────────────────────────────────────────
+           FUNDO: fotos + partículas + ícones SVG
+        ───────────────────────────────────────── */
+        const bg = document.getElementById("bg-layer");
+
+        const PHOTOS = [
+            "fotos/barber-shop-tools-arrangement.jpg",
+            "fotos/close-up-from-man-barber-shop.jpg",
+            "fotos/handsome-man-barbershop-shaving-beard.jpg",
+            "fotos/handsome-man-cutting-beard-barber-salon.jpg",
+            "fotos/handsome-man-shaving-beard-barbershop.jpg",
+            "fotos/man-barbershop-salon-doing-haircut-beard-trim.jpg",
+        ];
+
+        // Configurações fixas por foto (posição, rotação, tamanho, opacidade, duração)
+        const PHOTO_CFG = [
+            { top:  3,  left:  1,  w: 210, h: 150, rot: -5,  op: .55, dur: 9  },
+            { top:  5,  left: 38,  w: 175, h: 200, rot:  3,  op: .50, dur: 12 },
+            { top:  6,  right: 1,  w: 190, h: 140, rot:  6,  op: .52, dur: 11 },
+            { top: 40,  left:  0,  w: 165, h: 215, rot: -3,  op: .48, dur: 10 },
+            { top: 42,  left: 36,  w: 185, h: 135, rot:  5,  op: .51, dur: 15 },
+            { top: 40,  right: 0,  w: 170, h: 220, rot: -6,  op: .53, dur: 14 },
+            { top: 72,  left:  2,  w: 200, h: 145, rot: -4,  op: .50, dur: 11 },
+            { top: 74,  left: 37,  w: 160, h: 190, rot:  4,  op: .49, dur: 13 },
+            { top: 70,  right: 1,  w: 195, h: 150, rot:  3,  op: .54, dur: 10 },
+        ];
+
+        PHOTO_CFG.forEach((cfg, i) => {
+            const img = document.createElement("img");
+            img.src = PHOTOS[i % PHOTOS.length];
+            img.className = "float-photo";
+            img.style.cssText = `
+                width:${cfg.w}px; height:${cfg.h}px;
+                top:${cfg.top}%;
+                ${'left' in cfg ? `left:${cfg.left}%` : `right:${cfg.right}%`};
+                --rot:${cfg.rot}deg;
+                --op:${cfg.op};
+                --dy:${-12 - i * 3}px;
+                animation-duration:${cfg.dur}s;
+                animation-delay:${-i * 1.8}s;
+            `;
+            bg.appendChild(img);
+        });
+
+        // Estrelas douradas (partículas)
+        const STAR_COUNT = 55;
+        for (let i = 0; i < STAR_COUNT; i++) {
+            const s = document.createElement("div");
+            s.className = "star";
+            const size = Math.random() * 5 + 2.5;
+            const op   = (Math.random() * .4 + .1).toFixed(2);
+            const dur  = (Math.random() * 4 + 2).toFixed(1);
+            const del  = (Math.random() * 6).toFixed(1);
+            s.style.cssText = `
+                width:${size}px; height:${size}px;
+                top:${Math.random()*100}%;
+                left:${Math.random()*100}%;
+                --sop:${op};
+                animation-duration:${dur}s;
+                animation-delay:-${del}s;
+            `;
+            bg.appendChild(s);
+        }
+
+        // Ícones SVG flutuantes (tesoura, pente, navalha)
+        const ICONS_SVG = [
+            // tesoura
+            `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" width="38" height="38">
+                <circle cx="12" cy="36" r="5" stroke="#BD9052" stroke-width="1.4"/>
+                <circle cx="36" cy="36" r="5" stroke="#BD9052" stroke-width="1.4"/>
+                <line x1="12" y1="31" x2="30" y2="8" stroke="#BD9052" stroke-width="1.4" stroke-linecap="round"/>
+                <line x1="36" y1="31" x2="18" y2="8" stroke="#BD9052" stroke-width="1.4" stroke-linecap="round"/>
+                <line x1="18" y1="8" x2="30" y2="8" stroke="#BD9052" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>`,
+            // pente
+            `<svg viewBox="0 0 60 20" fill="none" xmlns="http://www.w3.org/2000/svg" width="50" height="18">
+                <rect x="1" y="1" width="58" height="9" rx="2" stroke="#BD9052" stroke-width="1.4"/>
+                ${[6,14,22,30,38,46,54].map(x=>`<line x1="${x}" y1="10" x2="${x}" y2="18" stroke="#BD9052" stroke-width="1.4" stroke-linecap="round"/>`).join('')}
+            </svg>`,
+            // navalha / gilete estilizado
+            `<svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" width="32" height="32">
+                <rect x="8" y="4" width="24" height="32" rx="3" stroke="#BD9052" stroke-width="1.4"/>
+                <rect x="14" y="10" width="12" height="20" rx="1" stroke="#BD9052" stroke-width="1"/>
+                <line x1="20" y1="10" x2="20" y2="30" stroke="#BD9052" stroke-width=".8"/>
+            </svg>`,
+        ];
+
+        const ICON_CFG = [
+            { top: 18, left:  8,  rot: 15,  iop: .18, dur: 16, ix: 12,  iy: -18 },
+            { top: 55, right: 7,  rot: -20, iop: .14, dur: 20, ix: -10, iy: 14  },
+            { top: 80, left: 12,  rot: 8,   iop: .16, dur: 18, ix: 8,   iy: -12 },
+            { top: 25, right: 10, rot: -10, iop: .15, dur: 22, ix: -14, iy: 10  },
+            { top: 62, left:  6,  rot: 22,  iop: .13, dur: 15, ix: 10,  iy: -16 },
+            { top: 44, right: 5,  rot: -6,  iop: .17, dur: 19, ix: -8,  iy: 12  },
+        ];
+
+        ICON_CFG.forEach((cfg, i) => {
+            const wrap = document.createElement("div");
+            wrap.className = "float-icon";
+            wrap.innerHTML = ICONS_SVG[i % ICONS_SVG.length];
+            wrap.style.cssText = `
+                top:${cfg.top}%;
+                ${'left' in cfg ? `left:${cfg.left}%` : `right:${cfg.right}%`};
+                --ir:${cfg.rot}deg;
+                --iop:${cfg.iop};
+                --ix:${cfg.ix}px;
+                --iy:${cfg.iy}px;
+                animation-duration:${cfg.dur}s;
+                animation-delay:-${i * 2.3}s;
+            `;
+            bg.appendChild(wrap);
+        });
+
+        /* ─────────────────────────────────────────
+           CHAT
+        ───────────────────────────────────────── */
+        const RASA = "http://localhost:5005/webhooks/rest/webhook";
+        const box  = document.getElementById("messages");
+        const inp  = document.getElementById("msg");
+
+        const botAvatarSVG = `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="36" r="5" stroke="#EAE7DC" stroke-width="2"/>
+            <circle cx="36" cy="36" r="5" stroke="#EAE7DC" stroke-width="2"/>
+            <line x1="12" y1="31" x2="30" y2="8"  stroke="#EAE7DC" stroke-width="2" stroke-linecap="round"/>
+            <line x1="36" y1="31" x2="18" y2="8"  stroke="#EAE7DC" stroke-width="2" stroke-linecap="round"/>
+            <line x1="18" y1="8"  x2="30" y2="8"  stroke="#EAE7DC" stroke-width="2" stroke-linecap="round"/>
+        </svg>`;
+
+        const userAvatarSVG = `<svg viewBox="0 0 24 24" fill="#BD9052" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+        </svg>`;
+
+        function mostrar(texto, quem) {
+            const row = document.createElement("div");
+            row.className = `bubble-row ${quem}`;
+
+            const av = document.createElement("div");
+            av.className = `avatar ${quem === "user" ? "user-av" : ""}`;
+            av.innerHTML = quem === "bot" ? botAvatarSVG : userAvatarSVG;
+
+            const bubble = document.createElement("div");
+            bubble.className = `bubble ${quem}`;
+            bubble.textContent = texto;
+
+            row.appendChild(av);
+            row.appendChild(bubble);
+            box.appendChild(row);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function mostrarTyping() {
+            const row = document.createElement("div");
+            row.className = "bubble-row bot";
+            row.id = "typing-indicator";
+
+            const av = document.createElement("div");
+            av.className = "avatar";
+            av.innerHTML = botAvatarSVG;
+
+            const bubble = document.createElement("div");
+            bubble.className = "bubble bot typing";
+            bubble.innerHTML = `<span class="dot"></span><span class="dot"></span><span class="dot"></span>`;
+
+            row.appendChild(av);
+            row.appendChild(bubble);
+            box.appendChild(row);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function removerTyping() {
+            const t = document.getElementById("typing-indicator");
+            if (t) t.remove();
+        }
+
+        async function enviar() {
+            const texto = inp.value.trim();
+            if (!texto) return;
+            mostrar(texto, "user");
+            inp.value = "";
+            mostrarTyping();
+
+            try {
+                const res = await fetch(RASA, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ sender: "usuario", message: texto })
+                });
+                const data = await res.json();
+                removerTyping();
+                if (data.length === 0) {
+                    mostrar("Não entendi. Pode repetir?", "bot");
+                } else {
+                    data.forEach(r => { if (r.text) mostrar(r.text, "bot"); });
+                }
+            } catch {
+                removerTyping();
+                mostrar("Rasa está offline ou há um erro de CORS.", "bot");
+            }
+        }
+
+        inp.addEventListener("keydown", e => { if (e.key === "Enter") enviar(); });
+        setTimeout(() => mostrar("Olá! Seja bem-vindo à Barber-Chatbot. Como posso te ajudar hoje?", "bot"), 400);
+    </script>
+</body>
+</html>

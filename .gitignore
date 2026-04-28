@@ -1,0 +1,9 @@
+venv/
+chatbot/venv/
+chatbot/models/
+chatbot/.rasa/
+__pycache__/
+*.pyc
+*.pyo
+*.tar.gz
+.env

@@ -1,0 +1,204 @@
+version: "3.1"
+
+nlu:
+- intent: saudacao
+  examples: |
+    - oi
+    - olá
+    - boa tarde
+    - bom dia
+    - boa noite
+    - salve
+    - opa
+    - e aí
+    - tudo bem
+    - hey
+    - oi tudo bem
+
+- intent: despedida
+  examples: |
+    - tchau
+    - até logo
+    - falou
+    - adeus
+    - até mais
+    - valeu tchau
+    - até
+
+- intent: agradecer
+  examples: |
+    - obrigado
+    - obrigada
+    - valeu
+    - muito obrigado
+    - agradeço
+    - brigado
+
+- intent: ver_servicos
+  examples: |
+    - quais são os serviços
+    - o que vocês fazem
+    - me mostra os serviços
+    - quero ver o cardápio
+    - quais serviços têm
+    - o que vocês oferecem
+    - qual o preço
+    - quanto custa
+    - me fala os preços
+    - serviços
+    - cardápio
+    - preços
+
+- intent: ver_horarios
+  examples: |
+    - quais os horários
+    - que horas vocês abrem
+    - horários disponíveis
+    - quando tem vaga
+    - vocês abrem no sábado
+    - que horas fecha
+    - horários
+    - funcionamento
+
+- intent: agendar_horario
+  examples: |
+    - quero agendar
+    - quero marcar um horário
+    - quero fazer um agendamento
+    - pode marcar pra mim
+    - quero reservar um horário
+    - me marca um horário
+    - quero agendar um corte
+    - quero marcar um corte
+    - quero agendar uma barba
+    - quero marcar uma barba
+
+- intent: informar_servico
+  examples: |
+    - [corte de cabelo](servico)
+    - [corte](servico)
+    - [barba](servico)
+    - [degradê](servico)
+    - [corte e barba](servico)
+    - [corte + barba](servico)
+    - [hidratação](servico)
+    - quero [barba](servico)
+    - só [corte](servico) mesmo
+    - vou querer [degradê](servico)
+    - quero [corte de cabelo](servico)
+    - pode ser [barba](servico)
+    - me faz [degradê](servico)
+    - [hidratação](servico) por favor
+    - quero [corte + barba](servico)
+    - vou de [barba](servico)
+    - vou de [corte](servico)
+    - vou de [degradê](servico)
+    - quero [hidratação](servico)
+
+- intent: informar_dia
+  examples: |
+    - [segunda](dia)
+    - [terça](dia)
+    - [quarta](dia)
+    - [quinta](dia)
+    - [sexta](dia)
+    - [sábado](dia)
+    - [hoje](dia)
+    - [amanhã](dia)
+    - pode ser [segunda-feira](dia)
+    - prefiro [sábado](dia)
+    - na [sexta](dia) está bom
+    - [segunda-feira](dia)
+    - [terça-feira](dia)
+    - [quarta-feira](dia)
+    - [quinta-feira](dia)
+    - [sexta-feira](dia)
+
+- intent: informar_horario
+  examples: |
+    - [9h](horario)
+    - [10h](horario)
+    - [11h](horario)
+    - [13h](horario)
+    - [14h](horario)
+    - [15h](horario)
+    - [16h](horario)
+    - [17h](horario)
+    - [18h](horario)
+    - às [14h](horario)
+    - pode ser [10h](horario)
+    - prefiro [15h](horario)
+    - [9 horas](horario)
+    - [14 horas](horario)
+    - às [9h](horario)
+    - às [10h](horario)
+    - às [15h](horario)
+
+- intent: informar_nome
+  examples: |
+    - meu nome é João
+    - meu nome é Pedro
+    - meu nome é Carlos
+    - meu nome é Lucas
+    - meu nome é Gabriel
+    - meu nome é Rafael
+    - meu nome é Mateus
+    - meu nome é Felipe
+    - meu nome é Bruno
+    - meu nome é Diego
+    - meu nome é André
+    - meu nome é Maria
+    - meu nome é Ana
+    - meu nome é Julia
+    - meu nome é Fernanda
+    - me chamo João
+    - me chamo Pedro
+    - me chamo Carlos
+    - me chamo Gabriel
+    - me chamo Maria
+    - pode colocar Lucas
+    - pode colocar Rafael
+    - sou o Mateus
+    - sou o Felipe
+    - sou a Juliana
+    - João Silva
+    - Pedro Henrique
+    - Gabriel Fillip
+    - Lucas Santos
+    - Carlos Oliveira
+    - Ana Paula
+    - João
+    - Pedro
+    - Carlos
+    - Lucas
+    - Gabriel
+    - Rafael
+    - Mateus
+    - Felipe
+    - Bruno
+    - Maria
+    - Julia
+    - Ana
+
+- intent: confirmar_agendamento
+  examples: |
+    - confirmar
+    - pode confirmar
+    - sim
+    - isso mesmo
+    - correto
+    - tá bom
+    - pode marcar
+    - confirmo
+    - sim pode confirmar
+    - está certo
+
+- intent: cancelar_agendamento
+  examples: |
+    - cancelar
+    - quero cancelar
+    - não vou mais
+    - mudei de ideia
+    - cancela tudo
+    - não quero mais
+    - cancela
